@@ -1,0 +1,8 @@
+{
+  "name": "Obrońca rafy v 1.3",
+  "description": "Broń rafy, pilnuj rodziny. Rozwijaj bazę. Bij rekordy",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

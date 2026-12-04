@@ -1,0 +1,305 @@
+{
+  "entities": {
+    "DailyRecord": {
+      "title": "DailyRecord",
+      "description": "A player's daily best run record for a specific stage, saved at most once per calendar day per stage to the shared leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the player who owns this record."
+        },
+        "playerName": {
+          "type": "string",
+          "description": "In-game display nickname (1-24 characters)."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Calendar day key in YYYY-MM-DD format enforcing once-per-day snapshots."
+        },
+        "stage": {
+          "type": "integer",
+          "description": "Stage number from 1 to 10 (Chapter 1), 11 for Endless Waves (Nieskończone Fale), or 12 to 14 (Chapter 2 Crazy Dolphins)."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Best score achieved on this stage for the given day."
+        },
+        "defeatedCount": {
+          "type": "integer",
+          "description": "Enemies defeated (stages 1-6, 11 Endless Waves, 12-14 Chapter 2) or rings collected (stages 7-9)."
+        },
+        "wave": {
+          "type": "integer",
+          "description": "Highest wave or chase sector reached (1-5 for Chapter 1 story stages, 1-999 for Endless Waves stage 11, 1-10 for Chapter 2 stages 12-14)."
+        },
+        "survivalSeconds": {
+          "type": "integer",
+          "description": "Longest survival duration in seconds (0-86400), primarily used for Endless Waves base defense."
+        },
+        "victory": {
+          "type": "boolean",
+          "description": "Whether the stage was completed."
+        },
+        "maxMultikill": {
+          "type": "integer",
+          "description": "Highest multikill or chase combo achieved."
+        },
+        "puzzlesOwned": {
+          "type": "integer",
+          "description": "Total puzzle pieces owned by the player (0-500)."
+        },
+        "careerKills": {
+          "type": "integer",
+          "description": "Cumulative total enemies defeated across all stages and repeated runs (0-10000000)."
+        },
+        "fishSpecies": {
+          "type": "string",
+          "description": "Comic fish species ID (guardian, carp, catfish, dolphin, sponge_hero)."
+        },
+        "fishColor": {
+          "type": "string",
+          "description": "Comic fish palette ID."
+        },
+        "fishPattern": {
+          "type": "string",
+          "description": "Comic fish pattern ID."
+        },
+        "fishOutfit": {
+          "type": "string",
+          "description": "Comic fish outfit ID."
+        },
+        "fishHat": {
+          "type": "string",
+          "description": "Comic fish hat ID."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Always true so the record can be queried on the shared public leaderboard."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the daily record was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the daily record was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "playerName",
+        "dateKey",
+        "stage",
+        "score",
+        "defeatedCount",
+        "wave",
+        "victory",
+        "maxMultikill",
+        "fishSpecies",
+        "fishColor",
+        "fishPattern",
+        "fishOutfit",
+        "fishHat",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorldBase": {
+      "title": "WorldBase",
+      "description": "A player's publicly visible underwater reef base placed at random coordinates on the peaceful World Map so all players can explore and see each base's level.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the base owner."
+        },
+        "playerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "In-game display nickname (1-24 characters, zero PII)."
+        },
+        "baseLevel": {
+          "type": "integer",
+          "description": "Current Reef Base level (1-20)."
+        },
+        "baseSkin": {
+          "type": "string",
+          "enum": ["default", "poseidon_palace", "winter_citadel", "pineapple_reef"],
+          "description": "Optional purchased or puzzle-unlocked base skin ID overriding level-based visual progression on the World Map."
+        },
+        "defensePower": {
+          "type": "integer",
+          "description": "Calculated defense power of the player's base (0-10000000)."
+        },
+        "fishLevel": {
+          "type": "integer",
+          "description": "Guardian fish profile level (1-200)."
+        },
+        "buildingsCount": {
+          "type": "integer",
+          "description": "Number of constructed buildings in the base (0-20)."
+        },
+        "alliesCount": {
+          "type": "integer",
+          "description": "Number of recruited allies stationed in the base (0-20)."
+        },
+        "worldX": {
+          "type": "integer",
+          "description": "Horizontal coordinate on the 6000x4000 peaceful world ocean map (200-5800)."
+        },
+        "worldY": {
+          "type": "integer",
+          "description": "Vertical coordinate on the 6000x4000 peaceful world ocean map (200-3800)."
+        },
+        "fishSpecies": {
+          "type": "string",
+          "description": "Fish guardian species ID."
+        },
+        "fishColor": {
+          "type": "string",
+          "description": "Fish guardian color palette ID."
+        },
+        "fishPattern": {
+          "type": "string",
+          "description": "Fish guardian pattern ID."
+        },
+        "fishOutfit": {
+          "type": "string",
+          "description": "Fish guardian outfit ID."
+        },
+        "fishHat": {
+          "type": "string",
+          "description": "Fish guardian hat ID."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Always true so all players exploring the World Map can view the base and its level."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the base was first registered on the World Map."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the base state or coordinates were last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "playerName",
+        "baseLevel",
+        "defensePower",
+        "fishLevel",
+        "buildingsCount",
+        "alliesCount",
+        "worldX",
+        "worldY",
+        "fishSpecies",
+        "fishColor",
+        "fishPattern",
+        "fishOutfit",
+        "fishHat",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PriceOverrides": {
+      "title": "PriceOverrides",
+      "description": "Global shop and base price overrides for testing and balancing, writable only by the authorized tester email.",
+      "type": "object",
+      "properties": {
+        "shopMultiplier": {
+          "type": "number",
+          "description": "Global shop price multiplier (0.05 to 10)."
+        },
+        "baseMultiplier": {
+          "type": "number",
+          "description": "Global base construction/recruit price multiplier (0.05 to 10)."
+        },
+        "shopDroneSilver": {
+          "type": "integer",
+          "description": "Optional override for Shop Drone silver cost (0-10000000)."
+        },
+        "shopDamageCosts": {
+          "type": "array",
+          "description": "Optional 5-element array overriding Shop Damage silver costs."
+        },
+        "shopShellPackSilver": {
+          "type": "integer",
+          "description": "Optional override for Shells & Pearls crate silver cost."
+        },
+        "holidayGiftPackSnowflakes": {
+          "type": "integer",
+          "description": "Optional override for Holiday Gift Pack snowflake cost."
+        },
+        "poseidonSkinGold": {
+          "type": "integer",
+          "description": "Optional override for Poseidon's Golden Palace base skin gold cost."
+        },
+        "winterSkinSnowflakes": {
+          "type": "integer",
+          "description": "Optional override for Santa's Christmas Citadel base skin snowflake cost."
+        },
+        "boostCosts": {
+          "type": "object",
+          "description": "Optional map of StageBoostId to overridden numeric cost."
+        },
+        "holidayItemCosts": {
+          "type": "object",
+          "description": "Optional map of HolidayShopItemId to overridden snowflake cost."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase UID of the authorized editor who last updated prices."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the price config document was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the price config document was last updated."
+        }
+      },
+      "required": [
+        "shopMultiplier",
+        "baseMultiplier",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/daily_records/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/DailyRecord"
+      },
+      "description": "Shared daily leaderboard records. Deterministic document ID {uid}_{YYYY-MM-DD}_s{stage} ensures each player saves at most one record per stage per day."
+    },
+    "/world_bases/{baseOwnerId}": {
+      "schema": {
+        "$ref": "#/entities/WorldBase"
+      },
+      "description": "Shared peaceful World Map player bases keyed by owner UID so anyone entering the world map can explore and see each player's base level."
+    },
+    "/app_config/{configId}": {
+      "schema": {
+        "$ref": "#/entities/PriceOverrides"
+      },
+      "description": "Publicly readable app configuration (specifically document 'prices'), writable exclusively by verified rzuffon@gmail.com."
+    }
+  }
+}

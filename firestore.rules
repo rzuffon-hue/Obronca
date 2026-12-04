@@ -1,0 +1,487 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPriceEditor() {
+      return isVerified() && request.auth.token.email == 'rzuffon@gmail.com';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidFishSpecies(v) {
+      return v is string && v in ['guardian', 'carp', 'catfish', 'dolphin', 'sponge_hero'];
+    }
+
+    function isValidFishColor(v) {
+      return v is string && v in [
+        'coral',
+        'aqua',
+        'royal',
+        'sakura',
+        'emerald',
+        'obsidian',
+        'dory',
+        'clownfish',
+        'golden',
+        'prism'
+      ];
+    }
+
+    function isValidFishPattern(v) {
+      return v is string && v in ['stripes', 'spots', 'gradient', 'scales'];
+    }
+
+    function isValidFishOutfit(v) {
+      return v is string && v in [
+        'none',
+        'cape',
+        'armor',
+        'tuxedo',
+        'diver',
+        'royal_robe',
+        'santa_suit',
+        'elf_tunic',
+        'winter_scarf'
+      ];
+    }
+
+    function isValidFishHat(v) {
+      return v is string && v in [
+        'none',
+        'crown',
+        'pirate',
+        'helmet',
+        'shades',
+        'halo',
+        'trident_crown',
+        'santa_hat',
+        'reindeer_antlers',
+        'snowman_tophat'
+      ];
+    }
+
+    function isValidBaseSkin(v) {
+      return v is string && v in ['default', 'poseidon_palace', 'winter_citadel', 'pineapple_reef'];
+    }
+
+    function hasValidDailyRecordFields(data) {
+      return data.keys().hasAll([
+        'uid',
+        'playerName',
+        'dateKey',
+        'stage',
+        'score',
+        'defeatedCount',
+        'wave',
+        'victory',
+        'maxMultikill',
+        'fishSpecies',
+        'fishColor',
+        'fishPattern',
+        'fishOutfit',
+        'fishHat',
+        'isPublic',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid',
+        'playerName',
+        'dateKey',
+        'stage',
+        'score',
+        'defeatedCount',
+        'wave',
+        'survivalSeconds',
+        'victory',
+        'maxMultikill',
+        'puzzlesOwned',
+        'careerKills',
+        'fishSpecies',
+        'fishColor',
+        'fishPattern',
+        'fishOutfit',
+        'fishHat',
+        'isPublic',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidDailyRecord(data) {
+      return hasValidDailyRecordFields(data) &&
+        data.uid is string &&
+        data.uid.size() >= 1 &&
+        data.uid.size() <= 128 &&
+        data.uid == request.auth.uid &&
+        data.playerName is string &&
+        data.playerName.size() >= 1 &&
+        data.playerName.size() <= 24 &&
+        data.dateKey is string &&
+        data.dateKey.size() == 10 &&
+        data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.stage is int &&
+        data.stage >= 1 &&
+        data.stage <= 14 &&
+        data.score is int &&
+        data.score >= 0 &&
+        data.score <= 10000000 &&
+        data.defeatedCount is int &&
+        data.defeatedCount >= 0 &&
+        data.defeatedCount <= 1000000 &&
+        data.wave is int &&
+        data.wave >= 1 &&
+        ((data.stage <= 10 && data.wave <= 5) ||
+          (data.stage == 11 && data.wave <= 999) ||
+          (data.stage >= 12 && data.stage <= 14 && data.wave <= 10)) &&
+        (!('survivalSeconds' in data) || (data.survivalSeconds is int && data.survivalSeconds >= 0 && data.survivalSeconds <= 86400)) &&
+        data.victory is bool &&
+        data.maxMultikill is int &&
+        data.maxMultikill >= 0 &&
+        data.maxMultikill <= 1000 &&
+        (!('puzzlesOwned' in data) || (data.puzzlesOwned is int && data.puzzlesOwned >= 0 && data.puzzlesOwned <= 500)) &&
+        (!('careerKills' in data) || (data.careerKills is int && data.careerKills >= 0 && data.careerKills <= 10000000)) &&
+        isValidFishSpecies(data.fishSpecies) &&
+        isValidFishColor(data.fishColor) &&
+        isValidFishPattern(data.fishPattern) &&
+        isValidFishOutfit(data.fishOutfit) &&
+        isValidFishHat(data.fishHat) &&
+        data.isPublic is bool &&
+        data.isPublic == true &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function matchesDailyRecordId(recordId, data) {
+      return recordId == request.auth.uid + '_' + data.dateKey + '_s' + string(data.stage);
+    }
+
+    function isRecordUpdateAction() {
+      return existing().uid == request.auth.uid &&
+        incoming().uid == existing().uid &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().stage == existing().stage &&
+        incoming().isPublic == existing().isPublic &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Shared Daily Leaderboard Records
+    // ===============================================================
+    match /daily_records/{recordId} {
+      // Allow public reads of existing public records AND allow a signed-in player
+      // to check (getDoc) their own deterministic daily record ID before first creation
+      allow get: if isValidId(recordId) && (
+        (resource != null && resource.data.isPublic == true) ||
+        (resource == null && isSignedIn() && recordId.split('_')[0] == request.auth.uid)
+      );
+
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isVerified() &&
+        isValidId(recordId) &&
+        isValidDailyRecord(incoming()) &&
+        matchesDailyRecordId(recordId, incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(recordId) &&
+        isValidDailyRecord(incoming()) &&
+        matchesDailyRecordId(recordId, incoming()) &&
+        isRecordUpdateAction() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerName',
+          'score',
+          'defeatedCount',
+          'wave',
+          'survivalSeconds',
+          'victory',
+          'maxMultikill',
+          'puzzlesOwned',
+          'careerKills',
+          'fishSpecies',
+          'fishColor',
+          'fishPattern',
+          'fishOutfit',
+          'fishHat',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified() &&
+        isValidId(recordId) &&
+        existing().uid == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Peaceful Shared World Map Player Bases
+    // ===============================================================
+    function hasValidWorldBaseFields(data) {
+      return data.keys().hasAll([
+        'uid',
+        'playerName',
+        'baseLevel',
+        'defensePower',
+        'fishLevel',
+        'buildingsCount',
+        'alliesCount',
+        'worldX',
+        'worldY',
+        'fishSpecies',
+        'fishColor',
+        'fishPattern',
+        'fishOutfit',
+        'fishHat',
+        'isPublic',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid',
+        'playerName',
+        'baseLevel',
+        'baseSkin',
+        'defensePower',
+        'fishLevel',
+        'buildingsCount',
+        'alliesCount',
+        'worldX',
+        'worldY',
+        'fishSpecies',
+        'fishColor',
+        'fishPattern',
+        'fishOutfit',
+        'fishHat',
+        'isPublic',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidWorldBase(data) {
+      return hasValidWorldBaseFields(data) &&
+        data.uid is string &&
+        data.uid.size() >= 1 &&
+        data.uid.size() <= 128 &&
+        data.uid == request.auth.uid &&
+        data.playerName is string &&
+        data.playerName.size() >= 1 &&
+        data.playerName.size() <= 24 &&
+        data.baseLevel is int &&
+        data.baseLevel >= 1 &&
+        data.baseLevel <= 20 &&
+        (!('baseSkin' in data) || isValidBaseSkin(data.baseSkin)) &&
+        data.defensePower is int &&
+        data.defensePower >= 0 &&
+        data.defensePower <= 10000000 &&
+        data.fishLevel is int &&
+        data.fishLevel >= 1 &&
+        data.fishLevel <= 200 &&
+        data.buildingsCount is int &&
+        data.buildingsCount >= 0 &&
+        data.buildingsCount <= 20 &&
+        data.alliesCount is int &&
+        data.alliesCount >= 0 &&
+        data.alliesCount <= 20 &&
+        data.worldX is int &&
+        data.worldX >= 200 &&
+        data.worldX <= 5800 &&
+        data.worldY is int &&
+        data.worldY >= 200 &&
+        data.worldY <= 3800 &&
+        isValidFishSpecies(data.fishSpecies) &&
+        isValidFishColor(data.fishColor) &&
+        isValidFishPattern(data.fishPattern) &&
+        isValidFishOutfit(data.fishOutfit) &&
+        isValidFishHat(data.fishHat) &&
+        data.isPublic is bool &&
+        data.isPublic == true &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isWorldBaseUpdateAction() {
+      return existing().uid == request.auth.uid &&
+        incoming().uid == existing().uid &&
+        incoming().isPublic == existing().isPublic &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+    }
+
+    match /world_bases/{baseOwnerId} {
+      allow get: if isValidId(baseOwnerId) && (
+        (resource != null && resource.data.isPublic == true) ||
+        (resource == null && isSignedIn() && baseOwnerId == request.auth.uid)
+      );
+
+      allow list: if resource.data.isPublic == true;
+
+      allow create: if isVerified() &&
+        isValidId(baseOwnerId) &&
+        baseOwnerId == request.auth.uid &&
+        isValidWorldBase(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(baseOwnerId) &&
+        baseOwnerId == request.auth.uid &&
+        isValidWorldBase(incoming()) &&
+        isWorldBaseUpdateAction() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerName',
+          'baseLevel',
+          'baseSkin',
+          'defensePower',
+          'fishLevel',
+          'buildingsCount',
+          'alliesCount',
+          'worldX',
+          'worldY',
+          'fishSpecies',
+          'fishColor',
+          'fishPattern',
+          'fishOutfit',
+          'fishHat',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified() &&
+        isValidId(baseOwnerId) &&
+        existing().uid == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Publicly Readable Game Price Overrides (Authorized Editor Only)
+    // ===============================================================
+    function isValidOptionalPriceInt(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is int && data[field] >= 0 && data[field] <= 10000000);
+    }
+
+    function isValidPriceMap(data, field, maxEntries) {
+      return !(field in data) ||
+        (data[field] is map && data[field].keys().size() <= maxEntries);
+    }
+
+    function hasValidPriceOverridesFields(data) {
+      return data.keys().hasAll([
+        'shopMultiplier',
+        'baseMultiplier',
+        'updatedByUid',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'shopMultiplier',
+        'baseMultiplier',
+        'shopDroneSilver',
+        'shopDamageCosts',
+        'shopShellPackSilver',
+        'holidayGiftPackSnowflakes',
+        'poseidonSkinGold',
+        'winterSkinSnowflakes',
+        'boostCosts',
+        'holidayItemCosts',
+        'updatedByUid',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidPriceOverrides(data) {
+      return hasValidPriceOverridesFields(data) &&
+        data.shopMultiplier is number &&
+        data.shopMultiplier >= 0.05 &&
+        data.shopMultiplier <= 10 &&
+        data.baseMultiplier is number &&
+        data.baseMultiplier >= 0.05 &&
+        data.baseMultiplier <= 10 &&
+        isValidOptionalPriceInt(data, 'shopDroneSilver') &&
+        isValidOptionalPriceInt(data, 'shopShellPackSilver') &&
+        isValidOptionalPriceInt(data, 'holidayGiftPackSnowflakes') &&
+        isValidOptionalPriceInt(data, 'poseidonSkinGold') &&
+        isValidOptionalPriceInt(data, 'winterSkinSnowflakes') &&
+        (!('shopDamageCosts' in data) ||
+          data.shopDamageCosts == null ||
+          (data.shopDamageCosts is list &&
+            data.shopDamageCosts.size() == 5 &&
+            data.shopDamageCosts[0] is int &&
+            data.shopDamageCosts[0] >= 0 &&
+            data.shopDamageCosts[0] <= 10000000)) &&
+        isValidPriceMap(data, 'boostCosts', 8) &&
+        isValidPriceMap(data, 'holidayItemCosts', 12) &&
+        data.updatedByUid is string &&
+        data.updatedByUid.size() >= 1 &&
+        data.updatedByUid.size() <= 128 &&
+        data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /app_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'prices';
+      allow list: if false;
+
+      allow create: if isPriceEditor() &&
+        isValidId(configId) &&
+        configId == 'prices' &&
+        isValidPriceOverrides(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isPriceEditor() &&
+        isValidId(configId) &&
+        configId == 'prices' &&
+        isValidPriceOverrides(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'shopMultiplier',
+          'baseMultiplier',
+          'shopDroneSilver',
+          'shopDamageCosts',
+          'shopShellPackSilver',
+          'holidayGiftPackSnowflakes',
+          'poseidonSkinGold',
+          'winterSkinSnowflakes',
+          'boostCosts',
+          'holidayItemCosts',
+          'updatedByUid',
+          'updatedAt'
+        ]);
+
+      allow delete: if isPriceEditor() &&
+        isValidId(configId) &&
+        configId == 'prices';
+    }
+  }
+}

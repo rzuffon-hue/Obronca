@@ -1,0 +1,599 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Fredoka', system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    font-family: var(--font-body);
+    background-color: #06355a;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-x {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   DISNEY PIXAR 2026 CINEMATIC UNDERWATER DESIGN SYSTEM
+   Soft volumetric glass, warm subsurface glow, specular rims, zero harsh
+   black comic outlines or halftone dots across the entire application.
+   ===================================================================== */
+
+/* Soften legacy heavy black ink borders globally into translucent ocean glass rims */
+[class*="border-[#020617]"] {
+  border-color: rgba(12, 42, 74, 0.24) !important;
+}
+
+.comic-panel {
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 22px 48px -14px rgba(2, 16, 38, 0.72),
+    0 6px 18px -6px rgba(3, 28, 58, 0.45),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(4, 24, 52, 0.28);
+}
+
+.comic-panel-sm {
+  border: 1.5px solid rgba(255, 255, 255, 0.36);
+  box-shadow:
+    0 10px 22px -8px rgba(2, 18, 42, 0.5),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(6, 28, 56, 0.16);
+}
+
+.comic-caption {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 6px 14px -4px rgba(2, 18, 42, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transform: none;
+}
+
+.comic-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 10px 22px -8px rgba(2, 18, 42, 0.52),
+    0 3px 8px -2px rgba(4, 28, 56, 0.32),
+    inset 0 2px 0 rgba(255, 255, 255, 0.58),
+    inset 0 -3px 6px rgba(8, 28, 58, 0.2);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms ease;
+}
+
+.comic-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow:
+    0 16px 30px -10px rgba(2, 22, 48, 0.62),
+    0 0 18px rgba(125, 211, 252, 0.32),
+    inset 0 2px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -3px 6px rgba(8, 28, 58, 0.18);
+}
+
+.comic-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow:
+    0 4px 10px -4px rgba(2, 18, 42, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 3px rgba(8, 28, 58, 0.22);
+}
+
+/* Replace halftone dots with soft Pixar volumetric underwater caustic light sheen */
+.comic-halftone {
+  background-image:
+    radial-gradient(ellipse at 25% 0%, rgba(186, 230, 253, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 10%, rgba(254, 240, 138, 0.14) 0%, transparent 48%);
+  background-size: 100% 100%;
+}
+
+.comic-halftone-light {
+  background-image:
+    radial-gradient(ellipse at 18% -10%, rgba(125, 211, 252, 0.26) 0%, transparent 52%),
+    radial-gradient(ellipse at 85% 5%, rgba(253, 224, 71, 0.16) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 110%, rgba(14, 165, 233, 0.2) 0%, transparent 55%);
+  background-size: 100% 100%;
+}
+
+/* Sculpted Pixar 2026 3D Feature-Film Title Shadow & Warm Specular Depth */
+.comic-title-ink {
+  text-shadow:
+    0 2px 0 rgba(7, 36, 68, 0.65),
+    0 6px 18px rgba(2, 16, 38, 0.62),
+    0 0 26px rgba(254, 240, 138, 0.26);
+}
+
+.comic-hazard {
+  background-image: linear-gradient(
+    90deg,
+    rgba(251, 146, 60, 0.92),
+    rgba(250, 204, 21, 0.92),
+    rgba(244, 63, 94, 0.92)
+  );
+}
+
+.comic-speed-bg {
+  background-image: linear-gradient(
+    125deg,
+    rgba(186, 230, 253, 0.08) 0%,
+    rgba(56, 189, 248, 0.03) 50%,
+    rgba(254, 240, 138, 0.07) 100%
+  );
+}
+
+/* Pearlescent Sunlit Ocean Glass Card (replaces cream comic speech bubble) */
+.comic-speech {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(240, 249, 255, 0.91) 100%
+  );
+  color: #0c223a;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 16px 34px -12px rgba(2, 20, 46, 0.45),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -2px 6px rgba(14, 116, 144, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+/* Warm Golden Sun-Pearl Accent Card */
+.comic-speech-yellow {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(254, 249, 195, 0.96) 0%,
+    rgba(253, 230, 138, 0.93) 100%
+  );
+  color: #1e293b;
+  border: 1.5px solid rgba(255, 251, 235, 0.8);
+  box-shadow:
+    0 16px 34px -12px rgba(120, 53, 15, 0.38),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -2px 6px rgba(217, 119, 6, 0.14);
+  backdrop-filter: blur(14px);
+}
+
+/* Deep Luminous Pixar 2026 Ocean Atmosphere Backdrop */
+.comic-joy-bg {
+  background:
+    radial-gradient(circle at 22% 8%, rgba(56, 189, 248, 0.55) 0%, transparent 44%),
+    radial-gradient(circle at 82% 14%, rgba(45, 212, 191, 0.34) 0%, transparent 40%),
+    radial-gradient(circle at 50% 95%, rgba(2, 132, 199, 0.38) 0%, transparent 50%),
+    linear-gradient(175deg, #0b5a8a 0%, #073d66 44%, #042542 100%);
+}
+
+/* Translucent Cinematic Pixar Frosted Sapphire Top & Bottom HUD Bars */
+.comic-bar-joy {
+  background: linear-gradient(
+    180deg,
+    rgba(9, 62, 102, 0.92) 0%,
+    rgba(5, 39, 68, 0.95) 100%
+  );
+  box-shadow:
+    0 8px 24px -6px rgba(2, 12, 28, 0.55),
+    inset 0 1px 0 rgba(186, 230, 253, 0.25);
+  backdrop-filter: blur(16px);
+}
+
+/* Smooth 3D Cinema Callout Text */
+.comic-callout-text {
+  -webkit-text-stroke: 1.5px rgba(6, 28, 54, 0.72);
+  paint-order: stroke fill;
+  text-shadow:
+    0 6px 20px rgba(2, 16, 38, 0.75),
+    0 0 28px rgba(254, 240, 138, 0.55);
+}
+
+.comic-callout-text-sm {
+  -webkit-text-stroke: 1px rgba(6, 28, 54, 0.65);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 10px rgba(2, 16, 38, 0.65);
+}
+
+@keyframes comic-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes comic-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes comic-burst-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes comic-ring-shake {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-5deg) scale(1.04);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.06);
+  }
+  75% {
+    transform: rotate(-4deg) scale(1.03);
+  }
+}
+
+@keyframes comic-float-happy {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-comic-pop {
+  animation: comic-pop-in 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-comic-spin {
+  animation: comic-spin-slow 26s linear infinite;
+}
+
+.animate-comic-burst {
+  animation: comic-burst-pulse 2.2s ease-in-out infinite;
+}
+
+.animate-comic-ring {
+  animation: comic-ring-shake 1.1s ease-in-out infinite;
+}
+
+.animate-comic-float {
+  animation: comic-float-happy 3.2s ease-in-out infinite;
+}
+
+/* =====================================================================
+   2026 UNDERWATER MOTHER-OF-PEARL (NACRE) SPHERE MENU SYSTEM
+   Physically-inspired multi-layer nacre shading, specular highlight,
+   subsurface bounce crescent, Fresnel iridescent rim & caustic halo.
+   ===================================================================== */
+
+.pearl-orb {
+  position: relative;
+  border-radius: 9999px;
+  background: var(--pearl-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 18px 34px -10px rgba(2, 16, 36, 0.68),
+    0 0 28px -4px var(--pearl-glow, rgba(125, 211, 252, 0.45)),
+    inset 0 3px 6px rgba(255, 255, 255, 0.85),
+    inset -8px -12px 22px var(--pearl-depth, rgba(7, 37, 68, 0.42)),
+    inset 6px 8px 18px var(--pearl-sheen, rgba(255, 255, 255, 0.36));
+  transition:
+    transform 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 190ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* Top-left glossy nacre specular droplet */
+.pearl-orb::before {
+  content: '';
+  position: absolute;
+  top: 10%;
+  left: 16%;
+  width: 40%;
+  height: 26%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 255, 255, 0.42) 55%,
+    transparent 100%
+  );
+  transform: rotate(-24deg);
+  pointer-events: none;
+}
+
+/* Bottom-right subsurface scattering iridescent crescent */
+.pearl-orb::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 74% 80%,
+    var(--pearl-bounce, rgba(186, 230, 253, 0.55)) 0%,
+    transparent 46%
+  );
+  pointer-events: none;
+}
+
+.pearl-orb:hover:not(:disabled),
+.group:hover .pearl-orb {
+  transform: translateY(-5px) scale(1.07);
+  filter: brightness(1.07);
+  box-shadow:
+    0 24px 42px -10px rgba(2, 16, 36, 0.76),
+    0 0 38px 2px var(--pearl-glow, rgba(125, 211, 252, 0.65)),
+    inset 0 3px 8px rgba(255, 255, 255, 0.95),
+    inset -8px -12px 20px var(--pearl-depth, rgba(7, 37, 68, 0.36)),
+    inset 6px 8px 18px var(--pearl-sheen, rgba(255, 255, 255, 0.45));
+}
+
+.pearl-orb:active:not(:disabled),
+.group:active .pearl-orb {
+  transform: translateY(1px) scale(0.96);
+}
+
+/* Natural Nacre Palette Variants */
+.pearl-gold {
+  --pearl-bg: radial-gradient(circle at 32% 28%, #fffef5 0%, #fef08a 26%, #f59e0b 68%, #92400e 100%);
+  --pearl-glow: rgba(250, 204, 21, 0.68);
+  --pearl-depth: rgba(120, 53, 15, 0.48);
+  --pearl-bounce: rgba(254, 249, 195, 0.75);
+}
+
+.pearl-amber {
+  --pearl-bg: radial-gradient(circle at 30% 26%, #fffdf7 0%, #fde68a 28%, #fb923c 66%, #9a3412 100%);
+  --pearl-glow: rgba(251, 146, 60, 0.56);
+  --pearl-depth: rgba(124, 45, 18, 0.46);
+  --pearl-bounce: rgba(254, 215, 170, 0.72);
+}
+
+.pearl-emerald {
+  --pearl-bg: radial-gradient(circle at 30% 26%, #f5fffb 0%, #a7f3d0 28%, #10b981 66%, #064e3b 100%);
+  --pearl-glow: rgba(52, 211, 153, 0.55);
+  --pearl-depth: rgba(6, 78, 59, 0.48);
+  --pearl-bounce: rgba(167, 243, 208, 0.68);
+}
+
+.pearl-turquoise {
+  --pearl-bg: radial-gradient(circle at 30% 26%, #f4feff 0%, #a5f3fc 28%, #06b6d4 66%, #164e63 100%);
+  --pearl-glow: rgba(34, 211, 238, 0.55);
+  --pearl-depth: rgba(14, 74, 96, 0.48);
+  --pearl-bounce: rgba(186, 230, 253, 0.72);
+}
+
+.pearl-coral {
+  --pearl-bg: radial-gradient(circle at 30% 26%, #fff5f7 0%, #fecdd3 26%, #f43f5e 66%, #881337 100%);
+  --pearl-glow: rgba(251, 113, 133, 0.58);
+  --pearl-depth: rgba(136, 19, 55, 0.48);
+  --pearl-bounce: rgba(254, 205, 211, 0.7);
+}
+
+.pearl-frost {
+  --pearl-bg: radial-gradient(circle at 30% 26%, #ffffff 0%, #e0f2fe 30%, #38bdf8 68%, #0c4a6e 100%);
+  --pearl-glow: rgba(125, 211, 252, 0.66);
+  --pearl-depth: rgba(12, 74, 110, 0.46);
+  --pearl-bounce: rgba(224, 242, 254, 0.8);
+}
+
+.pearl-ruby {
+  --pearl-bg: radial-gradient(circle at 30% 26%, #fff7f7 0%, #fca5a5 26%, #dc2626 66%, #7f1d1d 100%);
+  --pearl-glow: rgba(248, 113, 113, 0.54);
+  --pearl-depth: rgba(127, 29, 29, 0.5);
+  --pearl-bounce: rgba(254, 226, 226, 0.68);
+}
+
+.pearl-champagne {
+  --pearl-bg: radial-gradient(circle at 30% 26%, #ffffff 0%, #fef3c7 30%, #eab308 68%, #854d0e 100%);
+  --pearl-glow: rgba(253, 224, 71, 0.52);
+  --pearl-depth: rgba(113, 63, 18, 0.46);
+  --pearl-bounce: rgba(254, 249, 195, 0.74);
+}
+
+.pearl-sapphire {
+  --pearl-bg: radial-gradient(circle at 30% 26%, #f5faff 0%, #bae6fd 28%, #2563eb 68%, #1e3a8a 100%);
+  --pearl-glow: rgba(96, 165, 250, 0.56);
+  --pearl-depth: rgba(30, 58, 138, 0.52);
+  --pearl-bounce: rgba(191, 219, 254, 0.72);
+}
+
+.pearl-amethyst {
+  --pearl-bg: radial-gradient(circle at 30% 26%, #fdf8ff 0%, #e9d5ff 28%, #9333ea 68%, #4c1d95 100%);
+  --pearl-glow: rgba(192, 132, 252, 0.56);
+  --pearl-depth: rgba(76, 29, 149, 0.5);
+  --pearl-bounce: rgba(243, 232, 255, 0.72);
+}
+
+.pearl-citrine {
+  --pearl-bg: radial-gradient(circle at 30% 26%, #fffef5 0%, #fde68a 28%, #d97706 68%, #78350f 100%);
+  --pearl-glow: rgba(251, 191, 36, 0.55);
+  --pearl-depth: rgba(120, 53, 15, 0.48);
+  --pearl-bounce: rgba(254, 243, 199, 0.72);
+}
+
+.pearl-moon {
+  --pearl-bg: radial-gradient(circle at 30% 26%, #ffffff 0%, #f1f5f9 34%, #94a3b8 74%, #334155 100%);
+  --pearl-glow: rgba(226, 232, 240, 0.5);
+  --pearl-depth: rgba(30, 41, 59, 0.48);
+  --pearl-bounce: rgba(241, 245, 249, 0.75);
+}
+
+.pearl-crystal {
+  position: relative;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 32% 24%,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(186, 230, 253, 0.22) 34%,
+    rgba(14, 116, 144, 0.34) 72%,
+    rgba(7, 36, 68, 0.62) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    0 24px 48px -12px rgba(2, 16, 38, 0.65),
+    0 0 44px -4px rgba(125, 211, 252, 0.48),
+    inset 0 3px 10px rgba(255, 255, 255, 0.78),
+    inset -10px -14px 26px rgba(3, 25, 52, 0.48),
+    inset 6px 10px 20px rgba(224, 242, 254, 0.28);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 190ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.pearl-crystal::before {
+  content: '';
+  position: absolute;
+  top: 9%;
+  left: 17%;
+  width: 38%;
+  height: 22%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.25) 58%,
+    transparent 100%
+  );
+  transform: rotate(-22deg);
+  pointer-events: none;
+}
+
+.pearl-crystal:hover,
+.group:hover .pearl-crystal {
+  transform: translateY(-4px) scale(1.045);
+  box-shadow:
+    0 28px 54px -12px rgba(2, 16, 38, 0.72),
+    0 0 54px 2px rgba(254, 240, 138, 0.46),
+    inset 0 3px 12px rgba(255, 255, 255, 0.9),
+    inset -10px -14px 24px rgba(3, 25, 52, 0.42);
+}
+
+@keyframes pearl-buoy-a {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes pearl-buoy-b {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes pearl-halo-ring {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ocean-bubble-rise {
+  0% {
+    transform: translateY(0px) translateX(0px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.55;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-105vh) translateX(18px);
+    opacity: 0;
+  }
+}
+
+.animate-pearl-a {
+  animation: pearl-buoy-a 4.8s ease-in-out infinite;
+}
+
+.animate-pearl-b {
+  animation: pearl-buoy-b 5.6s ease-in-out infinite;
+}
+
+.animate-pearl-halo {
+  animation: pearl-halo-ring 3.4s ease-in-out infinite;
+}
+
+.animate-ocean-bubble {
+  animation: ocean-bubble-rise var(--bubble-dur, 14s) linear infinite;
+  animation-delay: var(--bubble-delay, 0s);
+}
+
+.pearl-label-shadow {
+  text-shadow:
+    0 2px 8px rgba(2, 16, 36, 0.95),
+    0 1px 2px rgba(2, 16, 36, 0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
